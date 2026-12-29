@@ -1,0 +1,717 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<title>手气翻硬币冲一亿</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  html,body { height:100%; }
+  body {
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+    background:#070b18; color:#eef2ff; touch-action:manipulation;
+    overflow-x:hidden; user-select:none; -webkit-user-select:none;
+  }
+  .wrap { max-width:520px; margin:0 auto; padding:0 10px 18px; }
+
+  /* ===== 顶部横幅 ===== */
+  .banner {
+    position:relative; height:118px; margin:0 -10px; overflow:hidden;
+    background:
+      radial-gradient(ellipse 90% 130% at 50% -30%, rgba(90,140,255,.55), transparent 60%),
+      radial-gradient(ellipse 60% 90% at 15% 110%, rgba(40,70,180,.5), transparent 65%),
+      radial-gradient(ellipse 60% 90% at 85% 110%, rgba(40,70,180,.5), transparent 65%),
+      linear-gradient(180deg,#12245e 0%,#0b173f 55%,#081026 100%);
+  }
+  .banner::after{
+    content:""; position:absolute; inset:0;
+    background:radial-gradient(ellipse 70% 55% at 50% 108%, rgba(0,0,0,.55), transparent 70%);
+  }
+  .dot { position:absolute; border-radius:50%; pointer-events:none; }
+  .title {
+    position:relative; z-index:2; text-align:center; margin-top:-34px;
+    font-size:31px; font-weight:900; letter-spacing:2px; color:#fff;
+    text-shadow:0 2px 0 rgba(20,40,120,.9),0 4px 14px rgba(0,0,0,.65),0 0 26px rgba(110,160,255,.45);
+  }
+  .title .gold { color:#ffd75e; text-shadow:0 2px 0 rgba(120,70,0,.9),0 4px 14px rgba(0,0,0,.65),0 0 26px rgba(255,190,60,.5); }
+
+  /* ===== 主卡片 ===== */
+  .card {
+    margin-top:12px; background:linear-gradient(180deg,#131c38,#0d1428);
+    border:1px solid rgba(120,150,255,.22); border-radius:18px; padding:14px 16px 12px;
+    box-shadow:0 10px 30px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .card-top { display:flex; justify-content:space-between; align-items:center; }
+  .dist { font-size:14px; color:#aebfff; }
+  .dist b { color:#fff; font-size:16px; }
+  .level-tag { font-size:12px; color:#ffd75e; border:1px solid rgba(255,215,94,.5);
+    padding:2px 8px; border-radius:99px; margin-left:8px; vertical-align:1px; }
+  .btn-how {
+    background:rgba(90,130,255,.16); color:#cfe0ff; border:1px solid rgba(130,165,255,.45);
+    font-size:13px; padding:5px 16px; border-radius:99px; cursor:pointer; font-family:inherit;
+  }
+  .btn-how:active { background:rgba(90,130,255,.35); }
+  .balance {
+    text-align:center; font-size:46px; font-weight:900; line-height:1.15; margin-top:6px;
+    color:#fff; font-variant-numeric:tabular-nums; letter-spacing:1px;
+    text-shadow:0 0 24px rgba(120,165,255,.35);
+  }
+  .per { text-align:center; font-size:13px; color:#93a7dd; margin-top:2px; }
+  .per b { color:#ffd75e; }
+  .buffs { text-align:center; min-height:20px; margin-top:4px; }
+  .buff { display:none; font-size:12px; font-weight:700; padding:2px 10px; border-radius:99px; margin:0 3px; }
+  .buff.on { display:inline-block; }
+  .buff-double { background:rgba(255,180,40,.18); color:#ffcf6b; border:1px solid rgba(255,190,70,.55); }
+  .buff-crit { background:rgba(255,90,90,.16); color:#ff9d9d; border:1px solid rgba(255,110,110,.55); }
+  .bar { height:12px; border-radius:99px; background:rgba(255,255,255,.09); margin-top:8px; overflow:hidden;
+    box-shadow:inset 0 1px 3px rgba(0,0,0,.5); }
+  .bar-fill { height:100%; width:0%; border-radius:99px;
+    background:linear-gradient(90deg,#2f6bff,#57b6ff 70%,#9fdcff);
+    box-shadow:0 0 12px rgba(80,160,255,.8); transition:width .25s ease; }
+  .bar-text { display:flex; justify-content:space-between; font-size:12px; color:#93a7dd; margin-top:6px;
+    font-variant-numeric:tabular-nums; }
+
+  /* ===== 硬币区 ===== */
+  .coin-zone {
+    position:relative; height:212px; margin-top:12px; border-radius:18px; overflow:hidden;
+    background:
+      radial-gradient(ellipse 75% 90% at 50% 115%, rgba(60,100,230,.35), transparent 65%),
+      linear-gradient(180deg,#0c1430,#0a1024);
+    border:1px solid rgba(120,150,255,.18);
+  }
+  .coin {
+    position:absolute; width:104px; height:104px; border-radius:50%; cursor:pointer;
+    transform:translate(-50%,-50%); touch-action:manipulation;
+    display:flex; align-items:center; justify-content:center;
+    font-size:38px; font-weight:900; color:rgba(60,35,0,.75);
+    transition:left .13s ease, top .13s ease;
+    will-change:left,top;
+  }
+  .coin::before { content:""; position:absolute; inset:7px; border-radius:50%;
+    border:2px dashed rgba(0,0,0,.22); }
+  .coin::after { content:""; position:absolute; inset:0; border-radius:50%;
+    background:radial-gradient(circle at 32% 26%, rgba(255,255,255,.75), rgba(255,255,255,0) 46%); }
+  .coin span { position:relative; z-index:1; }
+  .coin.flip { animation:flip .28s ease; }
+  @keyframes flip {
+    0% { transform:translate(-50%,-50%) rotateY(0) scale(1); }
+    45% { transform:translate(-50%,-58%) rotateY(88deg) scale(1.06); }
+    100% { transform:translate(-50%,-50%) rotateY(0) scale(1); }
+  }
+  .coin.pop { animation:pop .5s ease; }
+  @keyframes pop {
+    0% { transform:translate(-50%,-50%) scale(1); }
+    40% { transform:translate(-50%,-50%) scale(1.28); }
+    100% { transform:translate(-50%,-50%) scale(1); }
+  }
+  /* 外观分档 */
+  .skin-0 { background:radial-gradient(circle at 35% 30%,#e8a06a,#b0662f 55%,#7c4218);
+    box-shadow:0 10px 22px rgba(0,0,0,.55), inset 0 -6px 12px rgba(0,0,0,.35), inset 0 4px 8px rgba(255,220,180,.5);
+    color:rgba(70,35,5,.8); }
+  .skin-1 { background:radial-gradient(circle at 35% 30%,#ffffff,#c9d4e4 55%,#8fa1ba);
+    box-shadow:0 10px 22px rgba(0,0,0,.55), inset 0 -6px 12px rgba(40,60,90,.35), inset 0 4px 8px rgba(255,255,255,.8);
+    color:rgba(50,65,90,.8); }
+  .skin-2 { background:radial-gradient(circle at 35% 30%,#fff3b0,#ffd23e 55%,#d99a06);
+    box-shadow:0 10px 24px rgba(0,0,0,.55),0 0 26px rgba(255,200,50,.45), inset 0 -6px 12px rgba(140,90,0,.4), inset 0 4px 8px rgba(255,255,220,.7);
+    color:rgba(110,70,0,.85); }
+  .skin-3 { background:radial-gradient(circle at 35% 30%,#eafcff,#7fd8ff 55%,#1f8fe0);
+    box-shadow:0 10px 24px rgba(0,0,0,.55),0 0 28px rgba(90,200,255,.55), inset 0 -6px 12px rgba(0,70,140,.4), inset 0 4px 8px rgba(255,255,255,.8);
+    color:rgba(0,60,110,.85); }
+  .skin-4 { background:conic-gradient(from 210deg,#ff5f6d,#ffc371,#f9f871,#6bffb8,#4fc3ff,#b18cff,#ff5f6d);
+    box-shadow:0 10px 24px rgba(0,0,0,.55),0 0 30px rgba(255,140,200,.5), inset 0 -6px 12px rgba(0,0,0,.3), inset 0 4px 8px rgba(255,255,255,.55);
+    color:rgba(60,20,80,.85); }
+  .skin-5 { background:radial-gradient(circle at 35% 30%,#5a7dff,#1d2f7a 55%,#0a1238);
+    box-shadow:0 10px 24px rgba(0,0,0,.6),0 0 30px rgba(110,140,255,.6), inset 0 -6px 12px rgba(0,0,20,.55), inset 0 4px 8px rgba(190,210,255,.55);
+    color:#e8eeff; }
+  .skin-5::before { border-color:rgba(255,255,255,.35); }
+  .skin-6 { background:radial-gradient(circle at 35% 30%,#fff7c0,#ffb52e 45%,#ff6a1a 80%,#c22e00);
+    box-shadow:0 10px 26px rgba(0,0,0,.6),0 0 38px rgba(255,150,30,.75), inset 0 -6px 12px rgba(120,30,0,.45), inset 0 4px 8px rgba(255,255,220,.8);
+    color:rgba(120,40,0,.9); }
+  .skin-name { position:absolute; left:0; right:0; bottom:8px; text-align:center;
+    font-size:12px; color:#7f93c9; pointer-events:none; }
+  .floater {
+    position:absolute; font-weight:900; font-size:19px; color:#ffd75e; pointer-events:none;
+    transform:translate(-50%,-50%); text-shadow:0 2px 6px rgba(0,0,0,.7); z-index:3;
+    animation:floatUp .85s ease-out forwards; white-space:nowrap;
+  }
+  .floater.crit { color:#ff8f8f; font-size:25px; }
+  .floater.auto { color:#9fc6ff; font-size:15px; }
+  @keyframes floatUp {
+    0% { opacity:0; margin-top:0; }
+    15% { opacity:1; }
+    100% { opacity:0; margin-top:-64px; }
+  }
+
+  /* ===== 商店 ===== */
+  .shops { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; }
+  .shop { background:linear-gradient(180deg,#111a34,#0c1327); border:1px solid rgba(120,150,255,.18);
+    border-radius:16px; padding:10px 8px 6px; }
+  .shop h3 { font-size:13px; color:#cfe0ff; text-align:center; margin-bottom:8px; letter-spacing:1px; }
+  .row {
+    display:flex; align-items:center; gap:6px; width:100%; text-align:left; font-family:inherit;
+    background:rgba(255,255,255,.045); border:1px solid rgba(140,165,255,.16); border-radius:11px;
+    padding:7px 8px; margin-bottom:6px; cursor:pointer; color:#eef2ff; touch-action:manipulation;
+  }
+  .row:active { transform:scale(.985); }
+  .row .dotc { flex:0 0 auto; width:15px; height:15px; border-radius:50%;
+    box-shadow:inset 0 -2px 4px rgba(0,0,0,.35), inset 0 2px 3px rgba(255,255,255,.55); }
+  .row .info { flex:1; min-width:0; }
+  .row .nm { font-size:13.5px; font-weight:700; line-height:1.25; white-space:nowrap; }
+  .row .sub { font-size:11px; color:#8ba0d4; line-height:1.3; white-space:nowrap; overflow:hidden; }
+  .row .price { flex:0 0 auto; font-size:13px; font-weight:800; color:#7ea6ff;
+    font-variant-numeric:tabular-nums; }
+  .row.afford { border-color:rgba(110,160,255,.65); background:rgba(70,115,255,.13);
+    box-shadow:0 0 0 1px rgba(110,160,255,.25), 0 4px 14px rgba(40,90,255,.18); }
+  .row.afford .price { color:#a9c6ff; }
+  .row.poor { opacity:.48; }
+  .row.poor .price { color:#8ba0d4; }
+  .row.maxed { border-color:rgba(255,205,80,.6); background:rgba(255,190,50,.1); opacity:1; cursor:default; }
+  .row.maxed .price { color:#ffd75e; }
+  .row.locked { border-style:dashed; opacity:.55; cursor:default; }
+  .row.locked .price { color:#8ba0d4; font-size:11.5px; }
+  .foot { text-align:center; font-size:12px; color:#64769f; margin-top:14px; line-height:1.7; }
+  .foot button { background:none; border:none; color:#8ba0d4; font-size:12px; cursor:pointer;
+    text-decoration:underline; font-family:inherit; padding:4px; }
+
+  /* ===== 弹窗 / 提示 ===== */
+  .mask { position:fixed; inset:0; background:rgba(3,6,16,.72); display:none;
+    align-items:center; justify-content:center; z-index:50; padding:18px; }
+  .mask.on { display:flex; }
+  .modal { background:linear-gradient(180deg,#16224a,#0e1732); border:1px solid rgba(130,165,255,.35);
+    border-radius:18px; max-width:440px; width:100%; max-height:84vh; overflow-y:auto; padding:20px 20px 16px;
+    box-shadow:0 24px 60px rgba(0,0,0,.6); }
+  .modal h2 { font-size:19px; text-align:center; margin-bottom:12px; color:#fff; }
+  .modal p, .modal li { font-size:13.5px; line-height:1.75; color:#c6d4f7; }
+  .modal ul { padding-left:18px; margin:6px 0; }
+  .modal b { color:#ffd75e; }
+  .modal .close { display:block; width:100%; margin-top:16px; padding:12px; border:none; border-radius:12px;
+    background:linear-gradient(180deg,#3d74ff,#2456e0); color:#fff; font-size:15px; font-weight:800;
+    cursor:pointer; font-family:inherit; }
+  .settle-row { display:flex; justify-content:space-between; font-size:14px; color:#c6d4f7;
+    padding:7px 2px; border-bottom:1px solid rgba(130,165,255,.14); }
+  .settle-row b { color:#fff; }
+  .rank { text-align:center; font-size:27px; font-weight:900; color:#ffd75e; margin:6px 0 10px;
+    text-shadow:0 0 22px rgba(255,190,60,.5); }
+  .toast {
+    position:fixed; left:50%; top:22%; transform:translate(-50%,-50%) scale(.9); z-index:60;
+    background:rgba(16,26,58,.94); border:1px solid rgba(255,215,94,.65); color:#ffe9a8;
+    font-size:16px; font-weight:800; padding:12px 24px; border-radius:99px; pointer-events:none;
+    opacity:0; transition:opacity .22s ease, transform .22s ease; white-space:nowrap;
+    box-shadow:0 12px 34px rgba(0,0,0,.55);
+  }
+  .toast.on { opacity:1; transform:translate(-50%,-50%) scale(1); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="banner" id="banner"></div>
+  <div class="title">手气翻硬币<span class="gold">冲一亿</span></div>
+
+  <div class="card">
+    <div class="card-top">
+      <div class="dist" id="dist">距1亿 <b>1.00亿</b></div>
+      <button class="btn-how" id="btnHow">玩法</button>
+    </div>
+    <div class="balance" id="balance">0</div>
+    <div class="per">可花数值 · 每次 <b id="per">+1</b></div>
+    <div class="buffs">
+      <span class="buff buff-double" id="buffDouble"></span>
+      <span class="buff buff-crit" id="buffCrit"></span>
+    </div>
+    <div class="bar"><div class="bar-fill" id="barFill"></div></div>
+    <div class="bar-text">
+      <span id="barTotal">累计 0 / 1亿</span>
+      <span id="barMeta">用时 0:00 · 翻面 0 次</span>
+    </div>
+  </div>
+
+  <div class="coin-zone" id="coinZone">
+    <div class="coin skin-0" id="coin" style="left:50%;top:46%"><span id="coinFace">正</span></div>
+    <div class="skin-name" id="skinName">当前外观：铜币</div>
+  </div>
+
+  <div class="shops">
+    <div class="shop">
+      <h3>买币 · 提高单次</h3>
+      <div id="coinShop"></div>
+    </div>
+    <div class="shop">
+      <h3>买道具 · 加速</h3>
+      <div id="itemShop"></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    进度自动保存，关掉页面回来接着玩<br>
+    <button id="btnRestart">重新挑战</button>
+  </div>
+</div>
+
+<div class="mask" id="howMask">
+  <div class="modal">
+    <h2>玩法说明</h2>
+    <p><b>目标：</b>第一关累计冲 <b>1亿</b>，达标开第二关；第二关累计冲 <b>100亿</b>，到顶按总用时结算成就（8 分钟内「极速传说」）。</p>
+    <ul>
+      <li>点硬币翻面：可花数值和累计金额都加当前单次收益。硬币每点一次随机换位，别想点准落点。</li>
+      <li>累计金额只增不减，买东西只扣可花数值，不扣关卡进度。</li>
+      <li>单次收益 = 各档币面额之和 × 倍率核心倍率 × 核心II倍率。</li>
+      <li>左栏买币永久提高面额；第一次买到更高档的币，中间硬币会换成对应外观（铜→银→金→钻石→彩虹→星辉→曜金）。</li>
+      <li>二档币（星辉币、曜金币）累计到 1亿 后解锁。</li>
+      <li>右栏道具：倍率核心每买一次永久 ×2（最多 6 次）；核心 I 买到第 3 次后，倍率核心 II 才会出现在右栏，累计到 1亿 后可买，每买一次永久 ×1.9（最多 3 次）。</li>
+      <li>自动翻每买一次 +1 次/秒（最多 4 次）；双倍券 10 秒内每次翻面 ×2，可叠买叠时长；暴击券让下一次手动翻面 ×8，可囤；冲刺券立刻进账单次收益 ×40。</li>
+      <li>所有东西同档每买一次价格 ×1.5 取整涨价（铜币 3→5→7→11…），且有限购。</li>
+      <li>进度自动保存，退出重进接着玩；随时可重新挑战，最佳成绩保留。</li>
+    </ul>
+    <button class="close" id="howClose">知道了，开始翻</button>
+  </div>
+</div>
+
+<div class="mask" id="settleMask">
+  <div class="modal">
+    <h2>🎉 冲到 100 亿！</h2>
+    <div class="rank" id="rankName">极速传说</div>
+    <div class="settle-row"><span>总用时</span><b id="settleTime">-</b></div>
+    <div class="settle-row"><span>第一关用时</span><b id="settleLv1">-</b></div>
+    <div class="settle-row"><span>翻面次数</span><b id="settleFlips">-</b></div>
+    <div class="settle-row"><span>最佳成绩</span><b id="settleBest">-</b></div>
+    <button class="close" id="btnAgain">重新挑战</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* ================= 数据 ================= */
+var COINS = [
+  { name:"铜币",   max:20, base:3,       face:1,    color:"#c47a3d", tier:1 },
+  { name:"银币",   max:15, base:200,     face:8,    color:"#cfd9e8", tier:1 },
+  { name:"金币",   max:12, base:3000,    face:40,   color:"#ffd23e", tier:1 },
+  { name:"钻石币", max:9,  base:40000,   face:200,  color:"#7fd8ff", tier:1 },
+  { name:"彩虹币", max:7,  base:300000,  face:600,  color:"#ff9de2", tier:1 },
+  { name:"星辉币", max:8,  base:5000000, face:1200, color:"#5a7dff", tier:2 },
+  { name:"曜金币", max:5,  base:40000000,face:2500, color:"#ff8a2a", tier:2 }
+];
+var ITEMS = [
+  { id:"core1",  name:"倍率核心",   sub:"永久 ×2",        base:20000,    max:6,    color:"#57b6ff" },
+  { id:"core2",  name:"倍率核心 II",sub:"永久 ×1.9",      base:60000000, max:3,    color:"#b18cff" },
+  { id:"auto",   name:"自动翻",     sub:"+1 次/秒",       base:8000,     max:4,    color:"#6bffb8" },
+  { id:"double", name:"双倍券",     sub:"10s 翻面 ×2",    base:3000,     max:9999, color:"#ffcf6b" },
+  { id:"crit",   name:"暴击券",     sub:"下次翻面 ×8",    base:6000,     max:9999, color:"#ff8f8f" },
+  { id:"sprint", name:"冲刺券",     sub:"立刻 +40 次收益",base:12000,    max:9999, color:"#ffd75e" }
+];
+var GOAL1 = 1e8, GOAL2 = 1e10;
+var SAVE_KEY = "fanyingbi-save-v1";
+
+function freshState() {
+  return {
+    balance:0, total:0, flips:0, elapsed:0, lv1Time:null,
+    coins:[0,0,0,0,0,0,0],
+    core1:0, core2:0, auto:0,
+    doubleBought:0, critBought:0, sprintBought:0,
+    critStock:0, doubleLeft:0,
+    finished:false, best:null, started:false
+  };
+}
+var S = freshState();
+try {
+  var raw = localStorage.getItem(SAVE_KEY);
+  if (raw) {
+    var loaded = JSON.parse(raw);
+    var base = freshState();
+    for (var k in base) if (loaded[k] !== undefined) base[k] = loaded[k];
+    S = base;
+  }
+} catch (e) { /* 存档损坏就重开 */ }
+
+function save() {
+  try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) {}
+}
+
+/* ================= 计算 ================= */
+function priceOf(base, count) { return Math.ceil(base * Math.pow(1.5, count)); }
+function faceSum() {
+  var sum = 1;
+  for (var i = 0; i < COINS.length; i++) sum += S.coins[i] * COINS[i].face;
+  return sum;
+}
+function multiplier() { return Math.pow(2, S.core1) * Math.pow(1.9, S.core2); }
+function perFlip() { return faceSum() * multiplier(); }
+function level() { return S.total >= GOAL1 ? 2 : 1; }
+function skinIndex() {
+  var idx = 0;
+  for (var i = 0; i < COINS.length; i++) if (S.coins[i] > 0) idx = i;
+  return idx;
+}
+function itemCount(id) {
+  if (id === "core1") return S.core1;
+  if (id === "core2") return S.core2;
+  if (id === "auto") return S.auto;
+  if (id === "double") return S.doubleBought;
+  if (id === "crit") return S.critBought;
+  return S.sprintBought;
+}
+
+/* ================= 格式化 ================= */
+function trimNum(n, digits) {
+  var s = n.toFixed(digits);
+  if (s.indexOf(".") >= 0) s = s.replace(/0+$/, "").replace(/\.$/, "");
+  return s;
+}
+function fmt(n) {
+  if (!isFinite(n)) return "∞";
+  var neg = n < 0; n = Math.abs(n);
+  var out;
+  if (n >= 1e8) out = trimNum(n / 1e8, 2) + "亿";
+  else if (n >= 1e4) out = trimNum(n / 1e4, 2) + "万";
+  else if (n >= 100) out = String(Math.floor(n));
+  else out = trimNum(n, 2);
+  return (neg ? "-" : "") + out;
+}
+function fmtDist(n) {
+  if (n >= 1e8) return (n / 1e8).toFixed(2) + "亿";
+  return fmt(n);
+}
+function fmtTime(sec) {
+  sec = Math.floor(sec);
+  var m = Math.floor(sec / 60), s = sec % 60;
+  return m + ":" + (s < 10 ? "0" : "") + s;
+}
+
+/* ================= DOM ================= */
+function $(id) { return document.getElementById(id); }
+var elBalance = $("balance"), elPer = $("per"), elDist = $("dist"),
+    elBarFill = $("barFill"), elBarTotal = $("barTotal"), elBarMeta = $("barMeta"),
+    elCoin = $("coin"), elCoinFace = $("coinFace"), elZone = $("coinZone"),
+    elSkinName = $("skinName"), elToast = $("toast"),
+    elBuffDouble = $("buffDouble"), elBuffCrit = $("buffCrit");
+
+/* 横幅散落硬币 */
+(function () {
+  var banner = $("banner");
+  var cols = ["#ffd75e","#f5b93e","#ffe9a8","#e8a83e","#fff3c4"];
+  for (var i = 0; i < 42; i++) {
+    var d = document.createElement("div");
+    d.className = "dot";
+    var size = 5 + Math.random() * 17;
+    d.style.width = d.style.height = size + "px";
+    d.style.left = (Math.random() * 100) + "%";
+    d.style.top = (Math.random() * 78) + "%";
+    d.style.background = "radial-gradient(circle at 35% 30%, #fff6d8, " +
+      cols[i % cols.length] + " 60%, #b97e14)";
+    d.style.opacity = (0.35 + Math.random() * 0.6).toFixed(2);
+    d.style.boxShadow = "0 2px 5px rgba(0,0,0,.45)";
+    banner.appendChild(d);
+  }
+})();
+
+/* 商店行 */
+var coinRows = [], itemRows = {};
+function makeRow(parent, color) {
+  var btn = document.createElement("button");
+  btn.className = "row";
+  btn.innerHTML = '<span class="dotc" style="background:' + color + '"></span>' +
+    '<span class="info"><span class="nm"></span><br><span class="sub"></span></span>' +
+    '<span class="price"></span>';
+  parent.appendChild(btn);
+  return { btn:btn, nm:btn.querySelector(".nm"), sub:btn.querySelector(".sub"),
+           price:btn.querySelector(".price") };
+}
+COINS.forEach(function (c, i) {
+  var r = makeRow($("coinShop"), c.color);
+  r.btn.addEventListener("click", function () { buyCoin(i); });
+  coinRows.push(r);
+});
+ITEMS.forEach(function (it) {
+  var r = makeRow($("itemShop"), it.color);
+  r.btn.addEventListener("click", function () { buyItem(it.id); });
+  itemRows[it.id] = r;
+});
+
+/* ================= 提示 ================= */
+var toastTimer = null;
+function toast(msg) {
+  elToast.textContent = msg;
+  elToast.classList.add("on");
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function () { elToast.classList.remove("on"); }, 1600);
+}
+
+/* ================= 声音 ================= */
+var audioCtx = null;
+function ding() {
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === "suspended") audioCtx.resume();
+    var t = audioCtx.currentTime;
+    var osc = audioCtx.createOscillator(), gain = audioCtx.createGain();
+    osc.type = "sine";
+    osc.frequency.setValueAtTime(1900 + Math.random() * 500, t);
+    osc.frequency.exponentialRampToValueAtTime(2600, t + 0.07);
+    gain.gain.setValueAtTime(0.12, t);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    osc.connect(gain); gain.connect(audioCtx.destination);
+    osc.start(t); osc.stop(t + 0.17);
+  } catch (e) {}
+}
+
+/* ================= 渲染 ================= */
+function render() {
+  var lv = level(), goal = lv === 1 ? GOAL1 : GOAL2;
+  elBalance.textContent = fmt(S.balance);
+  elPer.textContent = "+" + fmt(perFlip());
+  elDist.innerHTML = "距" + (lv === 1 ? "1亿" : "100亿") + " <b>" +
+    fmtDist(Math.max(0, goal - S.total)) + "</b>" +
+    '<span class="level-tag">第' + lv + "关</span>";
+  var prog = lv === 1 ? S.total / GOAL1 : (S.total - GOAL1) / (GOAL2 - GOAL1);
+  elBarFill.style.width = Math.min(100, Math.max(0, prog * 100)) + "%";
+  elBarTotal.textContent = "累计 " + fmt(S.total) + " / " + (lv === 1 ? "1亿" : "100亿");
+  elBarMeta.textContent = "用时 " + fmtTime(S.elapsed) + " · 翻面 " + S.flips + " 次";
+
+  if (S.doubleLeft > 0) {
+    elBuffDouble.textContent = "双倍中 " + Math.ceil(S.doubleLeft) + "s";
+    elBuffDouble.classList.add("on");
+  } else elBuffDouble.classList.remove("on");
+  if (S.critStock > 0) {
+    elBuffCrit.textContent = "暴击 ×8 待发（囤 " + S.critStock + "）";
+    elBuffCrit.classList.add("on");
+  } else elBuffCrit.classList.remove("on");
+
+  var skin = skinIndex();
+  elCoin.className = "coin skin-" + skin +
+    (elCoin.classList.contains("flip") ? " flip" : "") +
+    (elCoin.classList.contains("pop") ? " pop" : "");
+  elSkinName.textContent = "当前外观：" + COINS[skin].name;
+
+  COINS.forEach(function (c, i) {
+    var r = coinRows[i], owned = S.coins[i];
+    r.nm.textContent = c.name;
+    if (c.tier === 2 && S.total < GOAL1) {
+      r.sub.textContent = "面额 +" + c.face + " · " + owned + "/" + c.max;
+      r.price.textContent = "1亿解锁";
+      r.btn.className = "row locked";
+    } else if (owned >= c.max) {
+      r.sub.textContent = "面额 +" + c.face + " · " + owned + "/" + c.max;
+      r.price.textContent = "已满";
+      r.btn.className = "row maxed";
+    } else {
+      var p = priceOf(c.base, owned);
+      r.sub.textContent = "面额 +" + c.face + " · " + owned + "/" + c.max;
+      r.price.textContent = fmt(p);
+      r.btn.className = "row " + (S.balance >= p ? "afford" : "poor");
+    }
+  });
+
+  ITEMS.forEach(function (it) {
+    var r = itemRows[it.id], cnt = itemCount(it.id);
+    if (it.id === "core2" && S.core1 < 3 && S.core2 === 0) {
+      r.btn.style.display = "none";
+      return;
+    }
+    r.btn.style.display = "";
+    r.nm.textContent = it.name;
+    var sub = it.sub;
+    if (it.max < 9999) sub += " · " + cnt + "/" + it.max;
+    else if (it.id === "crit") sub += " · 囤 " + S.critStock;
+    else sub += " · 已买 " + cnt;
+    r.sub.textContent = sub;
+    if (cnt >= it.max) {
+      r.price.textContent = "已满";
+      r.btn.className = "row maxed";
+    } else if (it.id === "core2" && S.total < GOAL1) {
+      r.price.textContent = "1亿解锁";
+      r.btn.className = "row locked";
+    } else {
+      var p = priceOf(it.base, cnt);
+      r.price.textContent = fmt(p);
+      r.btn.className = "row " + (S.balance >= p ? "afford" : "poor");
+    }
+  });
+}
+
+/* ================= 收益 ================= */
+var faceUp = true;
+function gain(amount) {
+  S.balance += amount;
+  S.total += amount;
+  if (S.lv1Time === null && S.total >= GOAL1) {
+    S.lv1Time = S.elapsed;
+    toast("🎉 第一关达标！二档币解锁");
+    ding();
+  }
+  if (!S.finished && S.total >= GOAL2) finish();
+}
+function floater(text, x, y, cls) {
+  var f = document.createElement("div");
+  f.className = "floater" + (cls ? " " + cls : "");
+  f.textContent = text;
+  f.style.left = x + "px";
+  f.style.top = y + "px";
+  elZone.appendChild(f);
+  setTimeout(function () { f.remove(); }, 900);
+}
+function moveCoin() {
+  var w = elZone.clientWidth, h = elZone.clientHeight;
+  var x = 62 + Math.random() * Math.max(10, w - 124);
+  var y = 60 + Math.random() * Math.max(10, h - 128);
+  elCoin.style.left = x + "px";
+  elCoin.style.top = y + "px";
+  return { x:x, y:y };
+}
+function manualFlip() {
+  if (S.finished) return;
+  S.started = true;
+  var amount = perFlip();
+  var isCrit = false;
+  if (S.doubleLeft > 0) amount *= 2;
+  if (S.critStock > 0) { S.critStock--; amount *= 8; isCrit = true; }
+  S.flips++;
+  gain(amount);
+  faceUp = !faceUp;
+  elCoinFace.textContent = faceUp ? "正" : "反";
+  var pos = moveCoin();
+  elCoin.classList.remove("flip");
+  void elCoin.offsetWidth;
+  elCoin.classList.add("flip");
+  floater("+" + fmt(amount) + (isCrit ? " 暴击!" : ""), pos.x, pos.y - 58, isCrit ? "crit" : "");
+  ding();
+  render();
+  save();
+}
+elCoin.addEventListener("pointerdown", function (e) {
+  e.preventDefault();
+  manualFlip();
+});
+
+/* ================= 购买 ================= */
+function buyCoin(i) {
+  var c = COINS[i];
+  if (c.tier === 2 && S.total < GOAL1) { toast("累计到 1亿 后解锁" + c.name); return; }
+  if (S.coins[i] >= c.max) return;
+  var p = priceOf(c.base, S.coins[i]);
+  if (S.balance < p) { toast("可花数值不够，还差 " + fmt(p - S.balance)); return; }
+  var beforeSkin = skinIndex();
+  S.balance -= p;
+  S.coins[i]++;
+  var afterSkin = skinIndex();
+  if (afterSkin > beforeSkin) {
+    toast("解锁" + COINS[afterSkin].name + "外观");
+    elCoin.classList.remove("pop");
+    void elCoin.offsetWidth;
+    elCoin.classList.add("pop");
+    ding();
+  }
+  render(); save();
+}
+function buyItem(id) {
+  var it = null;
+  ITEMS.forEach(function (x) { if (x.id === id) it = x; });
+  var cnt = itemCount(id);
+  if (cnt >= it.max) return;
+  if (id === "core2" && S.total < GOAL1) { toast("累计到 1亿 后才能买倍率核心 II"); return; }
+  var p = priceOf(it.base, cnt);
+  if (S.balance < p) { toast("可花数值不够，还差 " + fmt(p - S.balance)); return; }
+  S.balance -= p;
+  if (id === "core1") {
+    S.core1++;
+    if (S.core1 === 3 && S.core2 === 0) toast("倍率核心 II 已出现");
+  } else if (id === "core2") S.core2++;
+  else if (id === "auto") S.auto++;
+  else if (id === "double") { S.doubleBought++; S.doubleLeft += 10; toast("双倍开启 10 秒"); }
+  else if (id === "crit") { S.critBought++; S.critStock++; }
+  else if (id === "sprint") {
+    S.sprintBought++;
+    var amount = perFlip() * 40;
+    gain(amount);
+    var r = elCoin.getBoundingClientRect(), z = elZone.getBoundingClientRect();
+    floater("+" + fmt(amount), r.left - z.left + r.width / 2, r.top - z.top - 6, "");
+    toast("冲刺进账 +" + fmt(amount));
+  }
+  render(); save();
+}
+
+/* ================= 结算 / 重开 ================= */
+function rankOf(sec) {
+  if (sec <= 8 * 60) return "极速传说";
+  if (sec <= 12 * 60) return "风驰电掣";
+  if (sec <= 18 * 60) return "稳步登顶";
+  if (sec <= 25 * 60) return "坚持到底";
+  return "圆满完成";
+}
+function finish() {
+  S.finished = true;
+  if (S.best === null || S.elapsed < S.best) S.best = S.elapsed;
+  save();
+  $("rankName").textContent = rankOf(S.elapsed);
+  $("settleTime").textContent = fmtTime(S.elapsed);
+  $("settleLv1").textContent = S.lv1Time === null ? "-" : fmtTime(S.lv1Time);
+  $("settleFlips").textContent = S.flips + " 次";
+  $("settleBest").textContent = fmtTime(S.best);
+  $("settleMask").classList.add("on");
+}
+function restart() {
+  var best = S.best;
+  S = freshState();
+  S.best = best;
+  faceUp = true;
+  elCoinFace.textContent = "正";
+  elCoin.style.left = "50%";
+  elCoin.style.top = "46%";
+  $("settleMask").classList.remove("on");
+  render(); save();
+  toast("新的一局，冲！");
+}
+$("btnAgain").addEventListener("click", restart);
+$("btnRestart").addEventListener("click", function () {
+  if (confirm("重新挑战？当前进度清零，最佳成绩保留。")) restart();
+});
+
+/* ================= 玩法弹窗 ================= */
+$("btnHow").addEventListener("click", function () { $("howMask").classList.add("on"); });
+$("howClose").addEventListener("click", function () { $("howMask").classList.remove("on"); });
+$("howMask").addEventListener("click", function (e) {
+  if (e.target === this) this.classList.remove("on");
+});
+
+/* ================= 计时 / 自动翻 ================= */
+var autoAcc = 0, lastTick = Date.now(), saveCounter = 0;
+setInterval(function () {
+  var now = Date.now();
+  var dt = (now - lastTick) / 1000;
+  lastTick = now;
+  if (dt > 2) dt = 2; /* 切后台回来不补一大笔 */
+  var dirty = false;
+  if (S.started && !S.finished) { S.elapsed += dt; dirty = true; }
+  if (S.doubleLeft > 0) {
+    S.doubleLeft = Math.max(0, S.doubleLeft - dt);
+    dirty = true;
+  }
+  if (S.auto > 0 && !S.finished) {
+    autoAcc += S.auto * dt;
+    var whole = Math.floor(autoAcc);
+    if (whole > 0) {
+      autoAcc -= whole;
+      var amount = perFlip() * whole * (S.doubleLeft > 0 ? 2 : 1);
+      S.flips += whole;
+      gain(amount);
+      var r = elCoin.getBoundingClientRect(), z = elZone.getBoundingClientRect();
+      floater("+" + fmt(amount), r.left - z.left + r.width / 2, r.top - z.top - 6, "auto");
+      dirty = true;
+    }
+  }
+  if (dirty) {
+    render();
+    if (++saveCounter >= 20) { saveCounter = 0; save(); }
+  }
+}, 100);
+document.addEventListener("visibilitychange", function () {
+  if (document.hidden) save();
+  lastTick = Date.now();
+});
+window.addEventListener("beforeunload", save);
+
+render();
+if (S.finished) finish();
+</script>
+</body>
+</html>
